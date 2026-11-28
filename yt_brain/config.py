@@ -41,8 +41,9 @@ BROWSER_HISTORY_GLOBS = [
 
 FIREFOX_PROFILES = Path("~/.mozilla/firefox").expanduser()
 
-# How far back to look for watch history on each run.
-LOOKBACK_HOURS = int(os.environ.get("YT_LOOKBACK_HOURS", "30"))
+# How far back to look for watch history on each run. 168h (7 days) so a missed
+# or suspended day of watching is still picked up; env-overridable via YT_LOOKBACK_HOURS.
+LOOKBACK_HOURS = int(os.environ.get("YT_LOOKBACK_HOURS", "168"))
 
 # YouTube watch pages are noise: the home page, search, subscriptions, Shorts
 # shelves and the live "history" index itself all match the hostname filter.
@@ -86,7 +87,7 @@ GATEKEEPER_MAX_TOKENS = int(os.environ.get("YT_GATEKEEPER_TOKENS", "100"))
 
 # --- LLM backend -------------------------------------------------------------
 
-LLM_COMMAND = os.environ.get("YT_LLM_COMMAND", "opencode")
+LLM_COMMAND = os.environ.get("YT_LLM_COMMAND", str(__import__("pathlib").Path(__file__).resolve().parent / "nvidia_llm.py"))
 LLM_TIMEOUT = int(os.environ.get("YT_LLM_TIMEOUT", "600"))
 LLM_CWD = BASE
 
@@ -95,17 +96,7 @@ LLM_CWD = BASE
 LLM_MODEL = os.environ.get("YT_LLM_MODEL", "").strip() or None
 _fallback_env = os.environ.get("YT_LLM_FALLBACK_MODELS", "").strip()
 LLM_FALLBACK_MODELS = [m.strip() for m in _fallback_env.replace(",", " ").split() if m.strip()] or [
-    "opencode/beam-free",
-    "opencode/deepseek-v4.1-flash-free",
-    "opencode/flint-40b-free",
-    "opencode/glm-5.3-flash-free",
-    "opencode/iceman-free",
-    "opencode/inkling-2-small-free",
-    "opencode/longcat-2.5-free",
-    "opencode/mimo-v2.6-flash-free",
-    "opencode/minimax-m3.1-flash-free",
-    "opencode/nemotron-3.5-lightning-free",
-    "opencode/nemotron-3.5-super-vl-free",
+    "minimaxai/minimax-m3.1-flash",
 ]
 
 # --- Operational limits ------------------------------------------------------
